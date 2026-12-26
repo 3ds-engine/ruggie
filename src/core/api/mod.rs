@@ -6,6 +6,7 @@ pub mod color;
 pub mod renderer;
 pub mod input;
 pub mod button;
+pub mod touch_pad_position;
 
 /// Implemented by every Lua API object. `api_register` sets global type like tables into the lua 
 /// state once

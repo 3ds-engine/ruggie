@@ -15,7 +15,7 @@ local SCENE = {
 	end,
 
 	update = function(input)
-		print("A held: " .. tostring(input:button_held(Button.A)))
+		
 	end,
 
 	init = function(world)
