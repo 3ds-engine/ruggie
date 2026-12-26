@@ -231,7 +231,7 @@ pub fn input_example(rl: RuggieLib) {
 
 pub fn audio_example(mut rl: RuggieLib) {
     let streamed_sound = rl.load_streamed_sound("romfs:/audio/test.mp3").unwrap();
-    rl.play_streamed_sound(&streamed_sound).unwrap();
+    rl.play_streamed_sound(&streamed_sound, true).unwrap();
     while rl.is_running() {}
 }
 
