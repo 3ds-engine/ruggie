@@ -1,4 +1,4 @@
-use std::{cell::RefCell, rc::Rc};
+use std::{fs, cell::RefCell, rc::Rc};
 
 use crate::{
     core::{api::Api, world::World},
@@ -39,7 +39,8 @@ impl Core {
     }
 
     pub fn load_entry_point(&mut self) -> mlua::Result<()> {
-        let scene: Table = get_value_from_file(&mut self.lua, "romfs:/game/main.lua");
+        let file_content = fs::read("romfs:/game/main.lua").unwrap_or_default();
+        let scene: Table = self.lua.load(file_content).eval()?;
 
         if let Ok(init) = scene.get::<Function>("init") {
             init.call::<()>(self.lua.create_table()?)?;
@@ -54,7 +55,9 @@ impl Core {
         self.rl.borrow().begin_drawing();
 
         if let Some(world) = &self.world {
-            world.render(self.api.renderer_userdata());
+            if let Err(err) = world.render(self.api.renderer_userdata()) {
+                println!("{err}");
+            }
         }
 
         self.rl.borrow().end_drawing();

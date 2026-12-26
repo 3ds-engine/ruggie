@@ -1,242 +1,167 @@
-use std::cell::{Ref, RefMut};
-
-use mlua::{UserData, UserDataMethods, UserDataRef};
-use ruggie_lib::prelude::RuggieLib;
+use mlua::{UserData, UserDataRef};
 
 use crate::core::{SharedRuggieLib, api::color::LuaColor};
 
 /// Lua-api wrapper around the 2D rendering functionality of `RuggieLib`.
-#[derive(Clone)]
+#[derive(Clone, UserData)]
 pub struct Renderer2DApi {
+    #[lua(skip)]
     rl: SharedRuggieLib,
 }
 
 impl Renderer2DApi {
-    /// Wraps a shared [`RuggieLib`] instance.
     #[must_use]
     pub const fn new(rl: SharedRuggieLib) -> Self {
         Self { rl }
     }
-
-    /// Borrows the shared [`RuggieLib`] handle.
-    #[must_use]
-    pub const fn rl(&self) -> &SharedRuggieLib {
-        &self.rl
-    }
-
-    /// Immutably borrows the wrapped [`RuggieLib`].
-    #[must_use]
-    pub fn borrow(&self) -> Ref<'_, RuggieLib> {
-        self.rl.borrow()
-    }
-
-    /// Mutably borrows the wrapped [`RuggieLib`].
-    #[must_use]
-    pub fn borrow_mut(&self) -> RefMut<'_, RuggieLib> {
-        self.rl.borrow_mut()
-    }
-
-    /// Consumes the wrapper and returns the shared [`RuggieLib`] handle.
-    #[must_use]
-    pub fn into_inner(self) -> SharedRuggieLib {
-        self.rl
-    }
 }
 
-impl UserData for Renderer2DApi {
-    // Every entry is a thin, one-line wrapper around a `RuggieLib` rendering call.
-    #[allow(clippy::too_many_lines)]
-    fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
-        // Frame lifecycle -------------------------------------------------------------
+#[mlua::userdata_impl]
+impl Renderer2DApi {
+    // Screen handling
 
-        methods.add_method("wait_for_vblank", |_, this, ()| {
-            this.rl.borrow().wait_for_vblank();
-            Ok(())
-        });
+    #[lua(name = "draw_top", infallible)]
+    pub fn draw_top(&mut self) {
+        self.rl.borrow_mut().draw_top_left();
+    }
 
-        methods.add_method("begin_drawing", |_, this, ()| {
-            this.rl.borrow().begin_drawing();
-            Ok(())
-        });
+    #[lua(name = "draw_bottom", infallible)]
+    pub fn draw_bottom(&mut self) {
+        self.rl.borrow_mut().draw_bottom();
+    }
 
-        methods.add_method("end_drawing", |_, this, ()| {
-            this.rl.borrow().end_drawing();
-            Ok(())
-        });
+    #[lua(name = "screen_width", infallible)]
+    pub fn screen_width(&self) -> u32 {
+        self.rl.borrow().screen_witdh()
+    }
 
-        // Target screen selection -----------------------------------------------------
+    #[lua(name = "screen_height", infallible)]
+    pub fn screen_height(&self) -> u32 {
+        self.rl.borrow().screen_height()
+    }
 
-        // Screen handling
-        methods.add_method_mut("draw_top", |_, this, ()| {
-            this.rl.borrow_mut().draw_top_left();
-            Ok(())
-        });
+    #[lua(name = "screen_dimensions", infallible)]
+    pub fn screen_dimensions(&self) -> (u32, u32) {
+        self.rl.borrow().screen_dimensions()
+    }
 
-        methods.add_method_mut("draw_bottom", |_, this, ()| {
-            this.rl.borrow_mut().draw_bottom();
-            Ok(())
-        });
+    #[lua(name = "clear", infallible)]
+    pub fn clear(&self, color: UserDataRef<LuaColor>) {
+        self.rl.borrow_mut().clear_screen(color.0);
+    }
 
-        methods.add_method("screen_width", |_, this, ()| {
-            Ok(this.rl.borrow().screen_witdh())
-        });
+    // Primitives
 
-        methods.add_method("screen_height", |_, this, ()| {
-            Ok(this.rl.borrow().screen_height())
-        });
+    #[lua(name = "line", infallible)]
+    pub fn draw_line(
+        &self,
+        x0: f32,
+        y0: f32,
+        x1: f32,
+        y1: f32,
+        thickness: u16,
+        color: UserDataRef<LuaColor>,
+    ) {
+        self.rl
+            .borrow()
+            .draw_line(x0, y0, x1, y1, thickness, color.0);
+    }
 
-        methods.add_method("screen_dimensions", |_, this, ()| {
-            Ok(this.rl.borrow().screen_dimensions())
-        });
+    // Shapes
 
-        methods.add_method_mut("clear", |_, this, color: UserDataRef<LuaColor>| {
-            this.rl.borrow_mut().clear_screen(color.0);
-            Ok(())
-        });
+    #[lua(name = "rectangle", infallible)]
+    pub fn draw_rectangle(&self, x: f32, y: f32, w: f32, h: f32, color: UserDataRef<LuaColor>) {
+        self.rl.borrow().draw_rectangle(x, y, w, h, color.0);
+    }
 
-        // Primitives
-        methods.add_method(
-            "line",
-            |_,
-             this,
-             (x0, y0, x1, y1, thickness, color): (
-                f32,
-                f32,
-                f32,
-                f32,
-                u16,
-                UserDataRef<LuaColor>,
-            )| {
-                this.rl
-                    .borrow()
-                    .draw_line(x0, y0, x1, y1, thickness, color.0);
-                Ok(())
-            },
-        );
+    #[lua(name = "triangle", infallible)]
+    pub fn draw_triangle(
+        &self,
+        x0: f32,
+        y0: f32,
+        x1: f32,
+        y1: f32,
+        x2: f32,
+        y2: f32,
+        color: UserDataRef<LuaColor>,
+    ) {
+        self.rl
+            .borrow()
+            .draw_triangle(x0, y0, x1, y1, x2, y2, color.0);
+    }
 
-        // Shapes
-        methods.add_method(
-            "rectangle",
-            |_, this, (x, y, w, h, color): (f32, f32, f32, f32, UserDataRef<LuaColor>)| {
-                this.rl.borrow().draw_rectangle(x, y, w, h, color.0);
-                Ok(())
-            },
-        );
+    #[lua(name = "circle", infallible)]
+    pub fn draw_circle(&self, x: f32, y: f32, r: f32, color: UserDataRef<LuaColor>) {
+        self.rl.borrow().draw_circle(x, y, r, color.0);
+    }
 
-        methods.add_method(
-            "triangle",
-            |_,
-             this,
-             (x0, y0, x1, y1, x2, y2, color): (
-                f32,
-                f32,
-                f32,
-                f32,
-                f32,
-                f32,
-                UserDataRef<LuaColor>,
-            )| {
-                this.rl
-                    .borrow()
-                    .draw_triangle(x0, y0, x1, y1, x2, y2, color.0);
-                Ok(())
-            },
-        );
+    #[lua(name = "ellipse", infallible)]
+    pub fn draw_ellipse(&self, x: f32, y: f32, rx: f32, ry: f32, color: UserDataRef<LuaColor>) {
+        self.rl.borrow().draw_ellipse(x, y, rx, ry, color.0);
+    }
 
-        methods.add_method(
-            "circle",
-            |_, this, (x, y, r, color): (f32, f32, f32, UserDataRef<LuaColor>)| {
-                this.rl.borrow().draw_circle(x, y, r, color.0);
-                Ok(())
-            },
-        );
+    // Outlines
 
-        methods.add_method(
-            "ellipse",
-            |_, this, (x, y, rx, ry, color): (f32, f32, f32, f32, UserDataRef<LuaColor>)| {
-                this.rl.borrow().draw_ellipse(x, y, rx, ry, color.0);
-                Ok(())
-            },
-        );
+    #[lua(name = "rectangle_outline", infallible)]
+    pub fn draw_rectangle_outline(
+        &self,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        thickness: u16,
+        color: UserDataRef<LuaColor>,
+    ) {
+        self.rl
+            .borrow()
+            .draw_rectangle_outline(x, y, w, h, thickness, color.0);
+    }
 
-        // Outlines
-        methods.add_method(
-            "rectangle_outline",
-            |_,
-             this,
-             (x, y, w, h, thickness, color): (
-                f32,
-                f32,
-                f32,
-                f32,
-                u16,
-                UserDataRef<LuaColor>,
-            )| {
-                this.rl
-                    .borrow()
-                    .draw_rectangle_outline(x, y, w, h, thickness, color.0);
-                Ok(())
-            },
-        );
+    #[lua(name = "triangle_outline", infallible)]
+    pub fn draw_triangle_outline(
+        &self,
+        x0: f32,
+        y0: f32,
+        x1: f32,
+        y1: f32,
+        x2: f32,
+        y2: f32,
+        thickness: u16,
+        color: UserDataRef<LuaColor>,
+    ) {
+        self.rl
+            .borrow()
+            .draw_triangle_outline(x0, y0, x1, y1, x2, y2, thickness, color.0);
+    }
 
-        methods.add_method(
-            "triangle_outline",
-            |_,
-             this,
-             (x0, y0, x1, y1, x2, y2, thickness, color): (
-                f32,
-                f32,
-                f32,
-                f32,
-                f32,
-                f32,
-                u16,
-                UserDataRef<LuaColor>,
-            )| {
-                this.rl
-                    .borrow()
-                    .draw_triangle_outline(x0, y0, x1, y1, x2, y2, thickness, color.0);
-                Ok(())
-            },
-        );
+    #[lua(name = "circle_outline", infallible)]
+    pub fn draw_circle_outline(
+        &self,
+        x: f32,
+        y: f32,
+        r: f32,
+        sides: u16,
+        thickness: u16,
+        color: UserDataRef<LuaColor>,
+    ) {
+        self.rl
+            .borrow()
+            .draw_circle_outline(x, y, r, sides, thickness, color.0);
+    }
 
-        methods.add_method(
-            "circle_outline",
-            |_,
-             this,
-             (x, y, r, sides, thickness, color): (
-                f32,
-                f32,
-                f32,
-                u16,
-                u16,
-                UserDataRef<LuaColor>,
-            )| {
-                this.rl
-                    .borrow()
-                    .draw_circle_outline(x, y, r, sides, thickness, color.0);
-                Ok(())
-            },
-        );
-
-        methods.add_method(
-            "ellipse_outline",
-            |_,
-             this,
-             (x, y, rx, ry, sides, thickness, color): (
-                f32,
-                f32,
-                f32,
-                f32,
-                u16,
-                u16,
-                UserDataRef<LuaColor>,
-            )| {
-                this.rl
-                    .borrow()
-                    .draw_ellipse_outline(x, y, rx, ry, sides, thickness, color.0);
-                Ok(())
-            },
-        );
+    #[lua(name = "ellipse_outline", infallible)]
+    pub fn draw_ellipse_outline(
+        &self,
+        x: f32,
+        y: f32,
+        rx: f32,
+        ry: f32,
+        sides: u16,
+        thickness: u16,
+        color: UserDataRef<LuaColor>,
+    ) {
+        self.rl
+            .borrow()
+            .draw_ellipse_outline(x, y, rx, ry, sides, thickness, color.0);
     }
 }
