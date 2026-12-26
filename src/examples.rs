@@ -262,6 +262,7 @@ pub fn entry_point_example(rl: RuggieLib) -> Result<(), Box<dyn Error>> {
 
     while core.is_running() {
         core.render();
+        core.update();
     }
 
     Ok(())

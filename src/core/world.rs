@@ -13,4 +13,9 @@ impl World {
         let render: Function = self.current_scene.get("render")?;
         render.call(renderer)
     }
+
+    pub fn update(&self, input: &AnyUserData) -> mlua::Result<()>{
+        let update: Function = self.current_scene.get("update")?;
+        update.call(input)
+    }
 }

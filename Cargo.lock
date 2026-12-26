@@ -697,7 +697,7 @@ dependencies = [
 [[package]]
 name = "ruggie-lib"
 version = "0.1.0"
-source = "git+https://github.com/3ds-engine/ruggie-lib#9ab453d7117b21ec7df110edba3e1c92210c6a1c"
+source = "git+https://github.com/3ds-engine/ruggie-lib#86199a5183959a896603b42c535968cb9a35096e"
 dependencies = [
  "citro2d-sys",
  "citro3d-sys",

@@ -63,6 +63,16 @@ impl Core {
         self.rl.borrow().end_drawing();
     }
 
+    pub fn update(&mut self){
+        self.rl.borrow_mut().scan_input();
+
+        if let Some(world) = &self.world {
+            if let Err(err) = world.update(self.api.input_userdata()){
+                println!("{err}");
+            }
+        }
+    }
+
     pub fn is_running(&self) -> bool {
         self.rl.borrow().is_running()
     }

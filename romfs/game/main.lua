@@ -11,7 +11,11 @@ local SCENE = {
 		render:rectangle(0, 0, 200, 200, FG_COLOR)
 		render:rectangle_outline(0, 0, 200, 200, 5, OUTLINE_COLOR)
 
-		print("Drawing from lua!")
+		--print("Drawing from lua!")
+	end,
+
+	update = function(input)
+		print("A held: " .. tostring(input:button_held(Button.A)))
 	end,
 
 	init = function(world)
