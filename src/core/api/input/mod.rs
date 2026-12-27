@@ -1,6 +1,12 @@
+pub mod button;
+pub mod touch_pad_position;
+pub mod gyroscope_info;
+pub mod accelerometer_info;
+
+
 use mlua::{UserData, UserDataRef};
 
-use crate::core::{SharedRuggieLib, api::{button::LuaButton, touch_pad_position::TouchPadPosition}};
+use crate::core::{SharedRuggieLib, api::input::{accelerometer_info::LuaAccelerometerInfo, button::LuaButton, gyroscope_info::LuaGyroscopeInfo, touch_pad_position::LuaTouchPadPosition}};
 
 /// Lua-api wrapper around the input functionality of `RuggieLib`.
 #[derive(Clone, UserData)]
@@ -54,10 +60,32 @@ impl InputApi {
     }
 
     #[lua(name = "touch_pad_position", infallible)]
-    pub fn touch_pad_position(&self) -> Option<TouchPadPosition>{
-        self.rl.borrow().touch_pad_position().map(|tuple| TouchPadPosition { 
+    pub fn touch_pad_position(&self) -> Option<LuaTouchPadPosition>{
+        self.rl.borrow().touch_pad_position().map(|tuple| LuaTouchPadPosition { 
             x: tuple.0, 
             y: tuple.1 
         })
+    }
+
+    #[lua(name = "gyroscope_info", infallible)]
+    pub fn gyroscope_info(&self) -> Option<LuaGyroscopeInfo>{
+        match self.rl.borrow().get_gyroscope_info(){
+            Ok(info) => Some(LuaGyroscopeInfo(info)),
+            Err(e) => {
+                println!("{e}");
+                None
+            }
+        }
+    }
+
+    #[lua(name = "accelerometer_info", infallible)]
+    pub fn accelerometer_info(&self) -> Option<LuaAccelerometerInfo>{
+        match self.rl.borrow().get_accelerometer_vector(){
+            Ok(info) => Some(LuaAccelerometerInfo(info)),
+            Err(e) => {
+                println!("{e}");
+                None
+            }
+        }
     }
 }

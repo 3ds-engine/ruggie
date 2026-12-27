@@ -1,13 +1,10 @@
 use mlua::{AnyUserData, Lua};
 
-use crate::core::{SharedRuggieLib, api::{input::InputApi, renderer::Renderer2DApi}};
+use crate::core::{SharedRuggieLib, api::{input::{InputApi, button::LuaButton}, renderer::Renderer2DApi}};
 
 pub mod color;
 pub mod renderer;
 pub mod input;
-pub mod button;
-pub mod touch_pad_position;
-
 /// Implemented by every Lua API object. `api_register` sets global type like tables into the lua 
 /// state once
 pub trait LuaApi {
@@ -25,7 +22,7 @@ impl Api {
     /// Fails if any Lua API can't be registered.
     pub fn new(rl: SharedRuggieLib, lua: &Lua) -> mlua::Result<Self> {
         color::LuaColor::api_register(lua)?;
-        button::LuaButton::api_register(lua)?;
+        LuaButton::api_register(lua)?;
 
         let renderer_api = Renderer2DApi::new(rl.clone());
         let renderer = lua.create_userdata(renderer_api)?;

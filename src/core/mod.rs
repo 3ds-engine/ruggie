@@ -2,7 +2,6 @@ use std::{fs, cell::RefCell, rc::Rc};
 
 use crate::{
     core::{api::Api, world::World},
-    lua::file::get_value_from_file,
 };
 
 use mlua::{Function, Lua, Table};
