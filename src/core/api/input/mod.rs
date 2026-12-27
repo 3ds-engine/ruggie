@@ -17,7 +17,17 @@ pub struct InputApi {
 
 impl InputApi {
     #[must_use]
-    pub const fn new(rl: SharedRuggieLib) -> Self {
+    pub fn new(rl: SharedRuggieLib) -> Self {
+
+        //Gyroscope and Accelerometer are set to true by default
+        if let Err(err) = rl.borrow_mut().set_accelerometer(true){
+            eprintln!("{err}");
+        }
+
+        if let Err(err) = rl.borrow_mut().set_gyroscope(true){
+            eprintln!("{err}");
+        }
+
         Self { rl }
     }
 }
