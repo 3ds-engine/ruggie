@@ -253,9 +253,11 @@ pub fn lua_example(rl: RuggieLib) {
 }
 
 pub fn entry_point_example(rl: RuggieLib) -> Result<(), Box<dyn Error>> {
-    let Ok(rl) = rl.with([Feature::Console(BOTTOM_SCREEN_INDEX)]) else {
+    
+    /*let Ok(rl) = rl.with([Feature::Console(BOTTOM_SCREEN_INDEX)]) else {
         return Ok(());
     };
+    */
 
     let mut core = Core::new(rl)?;
     core.load_entry_point()?;
