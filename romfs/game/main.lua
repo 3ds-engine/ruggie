@@ -18,7 +18,10 @@ local Left
 local Right
 local TouchPosition
 
-local sound
+local sound1
+local sound2
+local sound3
+local stream
 
 local SCENE = {
 	render = function(render)
@@ -73,14 +76,32 @@ local SCENE = {
 		TouchPosition = input:touch_pad_position()
 
         if input:button_pressed(Button.A) then
-            api.audio:play_sound(sound)
+            api.audio:play_sound(sound1)
+        end
+		if input:button_pressed(Button.B) then
+            api.audio:play_sound(sound2)
+        end
+		if input:button_pressed(Button.Y) then
+            api.audio:play_sound(sound3)
         end
 
-		print(tostring(A))
+		--toggle
+		if input:button_pressed(Button.X) then
+			if api.audio:stream_paused(stream) then
+				api.audio:play_stream(stream)
+			else 
+				api.audio:pause_stream(stream)
+			end
+			
+		end
 	end,
 
 	init = function(world)
-        sound = api.audio:load_sound("romfs:/audio/gunshot.mp3")
+        sound2 = api.audio:load_sound("romfs:/audio/gunshot.mp3")
+        sound1 = api.audio:load_sound("romfs:/audio/honk.mp3")
+        sound3 = api.audio:load_sound("romfs:/audio/apunch.mp3")
+		stream = api.audio:load_stream("romfs:/audio/test.mp3")
+		api.audio:play_stream(stream)
 	end,
 }
 
