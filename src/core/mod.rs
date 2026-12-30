@@ -29,6 +29,8 @@ impl Core {
         let shared_rl = Rc::new(RefCell::new(rl));
         let api = Api::new(shared_rl.clone(), &lua)?;
 
+        lua.globals().set("api", api.clone())?;
+
         Ok(Self {
             lua,
             api,

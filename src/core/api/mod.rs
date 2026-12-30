@@ -1,4 +1,4 @@
-use mlua::{AnyUserData, Lua};
+use mlua::{AnyUserData, Lua, UserData};
 
 use crate::core::{SharedRuggieLib, api::{audio::AudioApi, input::{InputApi, button::LuaButton}, renderer::Renderer2DApi}};
 
@@ -13,6 +13,7 @@ pub trait LuaApi {
 }
 
 /// Entry point for everything Lua-related that exposes `RuggieLib`.
+#[derive(Clone, UserData)]
 pub struct Api {
     renderer: AnyUserData, // This is actually a Renderer2DApi
     input: AnyUserData,
